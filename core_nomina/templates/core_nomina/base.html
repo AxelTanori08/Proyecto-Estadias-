@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVGT - Sistema de Gestión</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-100 font-sans text-slate-800 flex h-screen overflow-hidden">
+
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between hidden md:flex">
+        <div>
+            <div class="p-6 flex items-center gap-3 border-b border-slate-100">
+                <div class="bg-blue-600 text-white p-2.5 rounded-xl shadow-md shadow-blue-200">
+                    <i class="fa-solid fa-fingerprint text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-900 leading-tight">SVGT</h1>
+                    <p class="text-xs text-slate-500">Gestión de Tiempos</p>
+                </div>
+            </div>
+            <nav class="p-4 space-y-1">
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition {% if request.resolver_match.url_name == 'dashboard' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i class="fa-solid fa-chart-pie text-base"></i> Asistencia Diaria
+                </a>
+                
+                <a href="{% url 'asistencia_semanal' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition {% if request.resolver_match.url_name == 'asistencia_semanal' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i class="fa-solid fa-calendar-days text-base"></i> Asistencia Semanal
+                </a>
+                
+                <a href="{% url 'lista_empleados' %}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition {% if request.resolver_match.url_name == 'lista_empleados' or request.resolver_match.url_name == 'registrar_empleado' or request.resolver_match.url_name == 'editar_empleado' %}bg-blue-50 text-blue-600{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i class="fa-solid fa-users text-base"></i> Gestión de Personal
+                </a>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-100">
+            <a href="/admin/" class="flex items-center justify-center gap-2 w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium py-2.5 px-4 rounded-xl transition shadow-sm">
+                <i class="fa-solid fa-lock text-xs"></i> Panel de Control Avanzado
+            </a>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col overflow-hidden">
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10">
+            <div class="flex items-center gap-4">
+                <p class="text-sm text-slate-500 font-medium">Sistema de Virtualización y Gestión de Tiempos</p>
+            </div>
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <p class="text-sm font-semibold text-slate-900">{{ request.user.username|capfirst }}</p>
+                    <p class="text-xs font-medium text-blue-600">Administrador / RH</p>
+                    
+                    <form action="{% url 'logout' %}" method="POST" class="inline-block mt-0.5">
+                        {% csrf_token %}
+                        <button type="submit" class="text-[11px] text-red-500 hover:text-red-600 hover:underline font-medium cursor-pointer flex items-center justify-end gap-1 ml-auto border-none bg-none p-0">
+                            <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Cerrar Sesión
+                        </button>
+                    </form>
+                </div>
+                <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 border border-slate-300">
+                    {{ request.user.username|slice:":2"|upper }}
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto p-8 bg-slate-50">
+            {% if messages %}
+                <div class="max-w-4xl mx-auto mb-4 space-y-2">
+                    {% for message in messages %}
+                        <div class="p-4 text-sm rounded-xl font-medium {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200{% else %}bg-red-50 text-red-800 border border-red-200{% endif %}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+</body>
+</html>

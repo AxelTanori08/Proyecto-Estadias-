@@ -1,0 +1,194 @@
+{% extends 'core_nomina/base.html' %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-xl text-sm font-semibold flex items-center gap-3 shadow-sm border
+            {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-200
+            {% else %} bg-rose-50 text-rose-800 border-rose-200 {% endif %}">
+            {% if message.tags == 'success' %}
+                <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
+            {% else %}
+                <i class="fa-solid fa-circle-exclamation text-rose-600 text-lg"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Asistencia Hoy</h2>
+            <p class="text-sm text-slate-500 mt-1">Monitoreo y control del personal activo en planta.</p>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="text-sm bg-white border border-slate-200 rounded-xl px-4 py-2 font-medium shadow-sm text-slate-600 flex items-center gap-2">
+                <i class="fa-regular fa-clock text-blue-500"></i>
+                <span id="fecha-actual"></span>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-xl p-1.5 shadow-sm">
+                <form action="{% url 'cargar_asistencia_excel' %}" method="POST" enctype="multipart/form-data" class="flex items-center">
+                    {% csrf_token %}
+                    <label class="cursor-pointer bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 transition shadow-sm">
+                        <i class="fa-solid fa-file-excel text-emerald-600 text-base"></i>
+                        <span>Subir Checadas</span>
+                        <input type="file" name="archivo_excel" accept=".xlsx, .xls" class="hidden" onchange="this.form.submit();">
+                    </label>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div data-filtro="AS" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-emerald-300 transition-all duration-200">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Presentes</p>
+                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ porcentaje_asistencia }}%</h3>
+                <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-circle text-[8px] mr-1"></i> {{ total_presentes }} Colaboradores</p>
+            </div>
+            <div class="bg-emerald-50 text-emerald-600 p-4 rounded-xl"><i class="fa-solid fa-user-check text-2xl"></i></div>
+        </div>
+        
+        <div data-filtro="RE" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-amber-300 transition-all duration-200">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Retardos</p>
+                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ total_retardos }}</h3>
+                <p class="text-xs text-amber-600 font-medium mt-1">Minutos acumulados hoy</p>
+            </div>
+            <div class="bg-amber-50 text-amber-600 p-4 rounded-xl"><i class="fa-solid fa-user-clock text-2xl"></i></div>
+        </div>
+        
+        <div data-filtro="FA" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-rose-300 transition-all duration-200">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Faltas</p>
+                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ total_faltas }}</h3>
+                <p class="text-xs text-rose-600 font-medium mt-1">Injustificadas detectadas</p>
+            </div>
+            <div class="bg-rose-50 text-rose-600 p-4 rounded-xl"><i class="fa-solid fa-user-xmark text-2xl"></i></div>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <h4 class="font-bold text-slate-900">Tabla de Registro Diario</h4>
+            <div class="flex gap-3">
+                <input type="date" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                <select class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                    <option>Todos los Equipos</option>
+                    <option>Equipo A</option>
+                    <option>Equipo B</option>
+                </select>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        <th class="py-4 px-6">Nombre del Empleado</th>
+                        <th class="py-4 px-6">No. Empleado</th>
+                        <th class="py-4 px-6">Campaña / Puesto</th>
+                        <th class="py-4 px-6 text-center">Entrada (Biométrico)</th>
+                        <th class="py-4 px-6 text-center">Salida (Biométrico)</th>
+                        <th class="py-4 px-6 text-center">Estatus</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-asistencia-body" class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                    {% for registro in asistencias_hoy %}
+                    <tr class="fila-empleado hover:bg-slate-50/70 transition" data-estado="{{ registro.estado }}">
+                        <td class="py-4 px-6 text-slate-900 font-semibold">{{ registro.empleado.nombre }} {{ registro.empleado.apellido }}</td>
+                        <td class="py-4 px-6 text-slate-500">#{{ registro.empleado.no_empleado }}</td>
+                        <td class="py-4 px-6">
+                            <p class="text-xs text-slate-400 font-normal">{{ registro.empleado.campana }}</p>
+                            <p>{{ registro.empleado.puesto }}</p>
+                        </td>
+                        <td class="py-4 px-6 text-center font-mono text-slate-600">{{ registro.hora_entrada|default:"--" }}</td>
+                        <td class="py-4 px-6 text-center font-mono text-slate-600">{{ registro.hora_salida|default:"--" }}</td>
+                        <td class="py-4 px-6 text-center">
+                            {% if registro.estado == 'AS' %}
+                            <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold">Asistencia</span>
+                            {% elif registro.estado == 'RE' %}
+                            <span class="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold">Retardo</span>
+                            {% else %}
+                            <span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-bold">Falta</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr id="fila-vacia">
+                        <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">No se han subido registros de asistencia para el día de hoy.</td>
+                    </tr>
+                    {% endfor %}
+                    <tr id="sin-resultados" class="hidden">
+                        <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">No hay registros que coincidan con este filtro.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Pone la fecha del día de hoy de forma dinámica
+    const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+    document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString('es-ES', opciones);
+
+    // LOGICA DE FILTRADO INTERACTIVO
+    document.addEventListener('DOMContentLoaded', function() {
+        const tarjetas = document.querySelectorAll('.tarjeta-filtro');
+        const filas = document.querySelectorAll('.fila-empleado');
+        const filaSinResultados = document.getElementById('sin-resultados');
+
+        tarjetas.forEach(tarjeta => {
+            tarjeta.addEventListener('click', function() {
+                const filtroElegido = this.getAttribute('data-filtro');
+                
+                if (this.classList.contains('ring-2')) {
+                    desmarcarTarjetas();
+                    mostrarTodasLasFilas();
+                    return;
+                }
+
+                desmarcarTarjetas();
+                if (filtroElegido === 'AS') this.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/20');
+                if (filtroElegido === 'RE') this.classList.add('ring-2', 'ring-amber-500', 'bg-amber-50/20');
+                if (filtroElegido === 'FA') this.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/20');
+
+                let filasVisibles = 0;
+                filas.forEach(fila => {
+                    const estadoFila = fila.getAttribute('data-estado');
+                    
+                    if (estadoFila === filtroElegido || (filtroElegido === 'FA' && estadoFila !== 'AS' && estadoFila !== 'RE')) {
+                        fila.style.display = '';
+                        filasVisibles++;
+                    } else {
+                        fila.style.display = 'none';
+                    }
+                });
+
+                if (filas.length > 0 && filasVisibles === 0) {
+                    filaSinResultados.classList.remove('hidden');
+                } else {
+                    filaSinResultados.classList.add('hidden');
+                }
+            });
+        });
+
+        function desmarcarTarjetas() {
+            tarjetas.forEach(t => {
+                t.classList.remove('ring-2', 'ring-emerald-500', 'ring-amber-500', 'ring-rose-500', 'bg-emerald-50/20', 'bg-amber-50/20', 'bg-rose-50/20');
+            });
+        }
+
+        function mostrarTodasLasFilas() {
+            filas.forEach(fila => fila.style.display = '');
+            if (filaSinResultados) filaSinResultados.classList.add('hidden');
+        }
+    });
+</script>
+{% endblock %}

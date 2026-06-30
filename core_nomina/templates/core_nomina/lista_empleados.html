@@ -1,0 +1,170 @@
+{% extends 'core_nomina/base.html' %}
+
+{% block content %}
+<div class="space-y-8">
+    
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Plantilla de Personal</h2>
+            <p class="text-sm text-slate-500 mt-1">Catálogo general de colaboradores y asignaciones del sistema.</p>
+        </div>
+        <div>
+            <a href="{% url 'registrar_empleado' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Registrar Nuevo
+            </a>
+        </div>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                        <th class="py-4 px-6">No. Emp</th>
+                        <th class="py-4 px-6">Nombre del Empleado</th>
+                        <th class="py-4 px-6">Puesto</th>
+                        <th class="py-4 px-6">Campaña / Turno</th>
+                        <th class="py-4 px-6">Horario / Días</th>
+                        <th class="py-4 px-6 text-right">Salario</th>
+                        <th class="py-4 px-6">Supervisor</th>
+                        <th class="py-4 px-6 text-center">Estatus</th>
+                        <th class="py-4 px-6 text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                    {% for emp in empleados %}
+                    <tr class="hover:bg-slate-50/70 transition">
+                        <td class="py-4 px-6 font-mono text-xs text-slate-900 font-bold">
+                            ID: {{ emp.no_empleado|default:"--" }}
+                        </td>
+                        
+                        <td class="py-4 px-6">
+                            <p class="text-slate-900 font-semibold">{{ emp.nombre }} {{ emp.apellido }}</p>
+                            <p class="text-xs text-slate-400 font-mono mt-0.5">{{ emp.curp|default:"" }}</p>
+                        </td>
+                        
+                        <td class="py-4 px-6 text-slate-600">
+                            {{ emp.puesto|default:"--" }}
+                        </td>
+                        
+                        <td class="py-4 px-6">
+                            <p class="text-slate-900">{{ emp.campana|default:"--" }}</p>
+                            <span class="inline-block bg-amber-50 text-amber-700 px-2 py-0.5 rounded text-xs font-bold mt-1">
+                                {{ emp.turno|default:"--" }}
+                            </span>
+                        </td>
+
+                        <td class="py-4 px-6 text-xs text-slate-600">
+                            <p class="font-mono"><i class="fa-regular fa-clock text-slate-400 mr-1"></i>{{ emp.hora_entrada|default:"--" }} - {{ emp.hora_salida|default:"--" }}</p>
+                            <p class="text-slate-400 mt-0.5">{{ emp.dias_laborar|default:"--" }} ({{ emp.horas|default:"0" }}h)</p>
+                        </td>
+
+                        <td class="py-4 px-6 text-right font-mono font-semibold text-slate-900">
+                            ${{ emp.salario|default:"0.00" }}
+                        </td>
+                        
+                        <td class="py-4 px-6 text-slate-600">
+                            {{ emp.supervisor|default:"--" }}
+                        </td>
+                        
+                        <td class="py-4 px-6 text-center">
+                            {% if emp.estado == 'A' or emp.estado == 'Activo' %}
+                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold">Activo</span>
+                            {% else %}
+                            <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-bold">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td class="py-4 px-6 text-center">
+                            <div class="flex items-center justify-center gap-4">
+                                <a href="{% url 'editar_empleado' emp.id %}" class="text-slate-400 hover:text-blue-600 transition text-lg" title="Editar Colaborador">
+                                    <i class="fa-solid fa-user-gear"></i>
+                                </a>
+
+                                <button type="button" 
+                                        onclick="abrirModalEliminar('{{ emp.id }}', '{{ emp.nombre }} {{ emp.apellido }}')"
+                                        class="text-slate-400 hover:text-red-600 transition text-lg flex items-center justify-center" 
+                                        title="Eliminar Colaborador">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="py-8 px-6 text-center text-slate-400 font-medium">No hay colaboradores registrados en el sistema.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="modalEliminar" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm transition-opacity">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden transform transition-all p-6 scale-95 opacity-0 duration-200" id="modalContainer">
+        
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 mb-4">
+            <i class="fa-solid fa-exclamation-triangle text-xl"></i>
+        </div>
+
+        <div class="text-center">
+            <h3 class="text-lg font-bold text-slate-900">¿Confirmar eliminación?</h3>
+            <p class="text-sm text-slate-500 mt-2">
+                Estás a punto de eliminar permanentemente a <span id="nombreEmpleadoModal" class="font-semibold text-slate-800"></span>. Esta acción quitará al colaborador de la plantilla y no se puede deshacer.
+            </p>
+        </div>
+
+        <form id="formEliminar" method="POST" action="">
+            {% csrf_token %}
+            <div class="mt-6 flex justify-end gap-3">
+                <button type="button" onclick="cerrarModalEliminar()" class="w-full sm:w-auto px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl font-semibold text-sm hover:bg-slate-50 transition shadow-sm">
+                    Cancelar
+                </button>
+                <button type="submit" class="w-full sm:w-auto px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl font-semibold text-sm transition shadow-sm">
+                    Eliminar Colaborador
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function abrirModalEliminar(id, nombreCompleto) {
+        const modal = document.getElementById('modalEliminar');
+        const container = document.getElementById('modalContainer');
+        const textNombre = document.getElementById('nombreEmpleadoModal');
+        const form = document.getElementById('formEliminar');
+
+        // Insertar dinámicamente el nombre y la URL correcta de Django
+        textNombre.innerText = nombreCompleto;
+        form.action = `/empleado/eliminar/${id}/`; // Asegúrate de que coincida con el patrón de tu urls.py
+
+        // Mostrar con transiciones suaves
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            container.classList.remove('scale-95', 'opacity-0');
+            container.classList.add('scale-100', 'opacity-100');
+        }, 10);
+    }
+
+    function cerrarModalEliminar() {
+        const modal = document.getElementById('modalEliminar');
+        const container = document.getElementById('modalContainer');
+
+        container.classList.remove('scale-100', 'opacity-100');
+        container.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 200);
+    }
+
+    // Cerrar si se da click fuera del recuadro blanco
+    document.getElementById('modalEliminar').addEventListener('click', function(e) {
+        if (e.target === this) {
+            cerrarModalEliminar();
+        }
+    });
+</script>
+{% endblock %}
