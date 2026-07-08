@@ -4,7 +4,7 @@
 <div class="max-w-4xl mx-auto space-y-6">
     <div>
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Personal</h2>
-        <p class="text-sm text-slate-500 mt-1">Registrar un nuevo colaborador en el sistema general.</p>
+        <p class="text-sm text-slate-500 mt-1">Registrar un nuevo colaborador con los datos de Prenómina.</p>
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-8">
@@ -13,88 +13,107 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Nombre(s)</label>
-                    <input type="text" name="nombre" required placeholder="Ej. Juan Carlos" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">No. de Empleado</label>
+                    <input type="text" name="no_empleado" value="{{ form.no_empleado.value|default:'' }}" placeholder="Ej. 17" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Apellido(s)</label>
-                    <input type="text" name="apellido" required placeholder="Ej. Pérez Gómez" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Nombre Completo</label>
+                    <input type="text" name="nombre" required placeholder="Ej. CARRANZA SERRANO ANA GABRIELA" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
-            <div class="flex flex-col gap-1">
-                <label class="text-sm font-semibold text-slate-700">No. de Empleado</label>
-                <input type="text" name="no_empleado" value="{{ form.no_empleado.value|default:'' }}" class="border border-slate-200 rounded-xl p-2 ...">
-    
-            {% if form.no_empleado.errors %}
-                <p class="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    {{ form.no_empleado.errors.as_text|cut:"* " }}
-                </p>
-            {% endif %}
-        </div>
-            <div class="flex flex-col gap-1">
-                <label class="text-sm font-semibold text-slate-700">CURP</label>
-                <input type="text" name="curp" value="{{ form.curp.value|default:'' }}" class="border border-slate-200 rounded-xl p-2 ...">
-    
-            {% if form.curp.errors %}
-                <p class="text-xs font-semibold text-red-600 mt-1 flex items-center gap-1">
-                    <i class="fa-solid fa-circle-exclamation"></i>
-                    {{ form.curp.errors.as_text|cut:"* " }}
-                </p>
-            {% endif %}
-        </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Semana de Entrada</label>
+                    <input type="text" name="semana_entrada" placeholder="Ej. SEM 05 2020 G1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Baja Semanal</label>
+                    <input type="text" name="semana_baja" value="---" placeholder="Ej. 15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">CURP</label>
+                    <input type="text" name="curp" placeholder="Ej. CURP123456XXXXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">RFC</label>
+                    <input type="text" name="rfc" placeholder="Ej. RFC123456" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Puesto</label>
+                    <input type="text" name="puesto" value="EJECUTIVO TELEFONICO" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Campaña</label>
+                    <input type="text" name="campana" value="PREPAGO" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Turno</label>
+                    <input type="text" name="turno" placeholder="Ej. MATUTINO o VESPERTINO" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Supervisor</label>
+                    <input type="text" name="supervisor" placeholder="Ej. ALAN MENDOZA" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Estatus Laboral</label>
+                    <input type="text" name="estatus_operativo" value="PRESENCIAL" placeholder="Ej. PRESENCIAL / HOME OFFICE" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">¿Tiene IMSS?</label>
+                    <input type="text" name="imss" placeholder="SI / NO" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Sexo</label>
+                    <select name="sexo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                        <option value="" selected disabled>Selecciona una opción</option>
+                        <option value="M">Masculino (M)</option>
+                        <option value="F">Femenino (F)</option>
+                    </select>
+                </div>
+
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">Fecha de Ingreso</label>
                     <input type="date" name="fecha_ingreso" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Puesto</label>
-                    <input type="text" name="puesto" required placeholder="Ej. Agente Telefónico" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Días a Laborar</label>
+                    <input type="text" name="dias_laborar" value="LUNES A SABADO" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Salario ($)</label>
-                    <input type="number" step="0.01" name="salario" required placeholder="Ej. 350.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Horas de Jornada</label>
+                    <input type="text" name="horas" placeholder="Ej. 6 HORAS" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Campaña</label>
-                    <input type="text" name="campana" required placeholder="Ej. General o Campaña A" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Turno asignado</label>
-                    <select name="turno" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
-                        <option value="M">Matutino</option>
-                        <option value="V">Vespertino</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Entrada (AM/PM)</label>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Entrada (Para Checador)</label>
                     <input type="time" name="hora_entrada" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Salida (AM/PM)</label>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Salida (Para Checador)</label>
                     <input type="time" name="hora_salida" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Supervisor a Cargo</label>
-                    <input type="text" name="supervisor" required placeholder="Ej. Alan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Días a Laborar</label>
-                    <input type="text" name="dias_laborar" required placeholder="Ej. Lunes a Sábado" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Horas Diarias</label>
-                    <input type="number" name="horas" required placeholder="Ej. 8" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Salario Diario / Mensual</label>
+                    <div class="relative rounded-xl shadow-sm">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                            <span class="text-slate-500 text-sm">$</span>
+                        </div>
+                        <input type="number" step="0.01" name="salario" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    </div>
                 </div>
             </div>
 

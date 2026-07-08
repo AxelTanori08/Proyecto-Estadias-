@@ -4,32 +4,47 @@
 <div class="space-y-8">
     
     {% if messages %}
-    <div class="space-y-2">
-        {% for message in messages %}
-        <div class="p-4 rounded-xl text-sm font-semibold flex items-center gap-3 shadow-sm border
-            {% if message.tags == 'success' %} bg-emerald-50 text-emerald-800 border-emerald-200
-            {% else %} bg-rose-50 text-rose-800 border-rose-200 {% endif %}">
-            {% if message.tags == 'success' %}
-                <i class="fa-solid fa-circle-check text-emerald-600 text-lg"></i>
-            {% else %}
-                <i class="fa-solid fa-circle-exclamation text-rose-600 text-lg"></i>
-            {% endif %}
-            <span>{{ message }}</span>
+        <div class="max-w-4xl mx-auto mb-6 space-y-3">
+            {% for message in messages %}
+                {% if forloop.first %} 
+                    <div class="alerta-django bg-white p-4 rounded-2xl flex items-center justify-between shadow-lg shadow-slate-100/80 border border-slate-100 relative overflow-hidden transition-all duration-300">
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5 {% if message.tags == 'success' %}bg-emerald-500{% else %}bg-rose-500{% endif %}"></div>
+                        
+                        <div class="flex items-center gap-3.5 pl-2">
+                            <div class="flex items-center justify-center p-2 rounded-xl {% if message.tags == 'success' %}bg-emerald-50 text-emerald-600{% else %}bg-rose-50 text-rose-600{% endif %}">
+                                {% if message.tags == 'success' %}
+                                    <i class="fa-solid fa-circle-check text-lg"></i>
+                                {% else %}
+                                    <i class="fa-solid fa-circle-exclamation text-lg"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Notificación del Sistema</p>
+                                <p class="text-sm font-medium text-slate-700 mt-0.5">{{ message }}</p>
+                            </div>
+                        </div>
+                        
+                        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-50 transition cursor-pointer mr-1">
+                            <i class="fa-solid fa-xmark text-sm"></i>
+                        </button>
+                    </div>
+                {% endif %}
+            {% endfor %}
         </div>
-        {% endfor %}
-    </div>
     {% endif %}
     
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Asistencia Hoy</h2>
+            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">
+                {% if fecha_actual|date:"Y-m-d" == today|date:"Y-m-d" %}Asistencia Hoy{% else %}Asistencia del Día{% endif %}
+            </h2>
             <p class="text-sm text-slate-500 mt-1">Monitoreo y control del personal activo en planta.</p>
         </div>
         
         <div class="flex flex-wrap items-center gap-3">
-            <div class="text-sm bg-white border border-slate-200 rounded-xl px-4 py-2 font-medium shadow-sm text-slate-600 flex items-center gap-2">
+            <div class="text-sm bg-white border border-slate-200 rounded-xl px-4 py-2 font-medium shadow-sm text-slate-600 flex items-center gap-2 mb-0">
                 <i class="fa-regular fa-clock text-blue-500"></i>
-                <span id="fecha-actual"></span>
+                <span id="fecha-actual">{{ fecha_actual|date:"l, j \d\e F \d\e Y" }}</span>
             </div>
 
             <div class="bg-white border border-slate-200 rounded-xl p-1.5 shadow-sm">
@@ -42,35 +57,52 @@
                     </label>
                 </form>
             </div>
+
+            <form id="form-limpiar-todo" action="{% url 'limpiar_toda_asistencia' %}" method="POST" class="inline-block">
+                {% csrf_token %}
+                <button type="button" onclick="abrirModalConfirmacion()" class="cursor-pointer bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-3 rounded-xl flex items-center gap-2 transition shadow-md border border-red-700">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                    <span>Limpiar Todo</span>
+                </button>
+            </form>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div data-filtro="AS" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-emerald-300 transition-all duration-200">
+    <div id="contenedor-tarjetas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div data-filtro="AS" class="tarjeta-filtro bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-emerald-300 transition-all duration-200">
             <div>
                 <p class="text-sm font-medium text-slate-500">Presentes</p>
-                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ porcentaje_asistencia }}%</h3>
-                <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-circle text-[8px] mr-1"></i> {{ total_presentes }} Colaboradores</p>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1.5">{{ porcentaje_asistencia }}%</h3>
+                <p class="text-xs text-emerald-600 font-medium mt-1"><i class="fa-solid fa-circle text-[6px] mr-1"></i> {{ total_presentes }} Colaboradores</p>
             </div>
-            <div class="bg-emerald-50 text-emerald-600 p-4 rounded-xl"><i class="fa-solid fa-user-check text-2xl"></i></div>
+            <div class="bg-emerald-50 text-emerald-600 p-3 rounded-xl"><i class="fa-solid fa-user-check text-xl"></i></div>
         </div>
         
-        <div data-filtro="RE" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-amber-300 transition-all duration-200">
+        <div data-filtro="RE" class="tarjeta-filtro bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-amber-300 transition-all duration-200">
             <div>
                 <p class="text-sm font-medium text-slate-500">Retardos</p>
-                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ total_retardos }}</h3>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1.5">{{ total_retardos }}</h3>
                 <p class="text-xs text-amber-600 font-medium mt-1">Minutos acumulados hoy</p>
             </div>
-            <div class="bg-amber-50 text-amber-600 p-4 rounded-xl"><i class="fa-solid fa-user-clock text-2xl"></i></div>
+            <div class="bg-amber-50 text-amber-600 p-3 rounded-xl"><i class="fa-solid fa-user-clock text-xl"></i></div>
+        </div>
+
+        <div data-filtro="FXH" class="tarjeta-filtro bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-violet-300 transition-all duration-200">
+            <div>
+                <p class="text-sm font-medium text-slate-500">Faltas por Hora</p>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1.5">{{ total_faltas_por_hora|default:0 }}</h3>
+                <p class="text-xs text-violet-600 font-medium mt-1">Excedieron tolerancia (&gt;15 min)</p>
+            </div>
+            <div class="bg-violet-50 text-violet-600 p-3 rounded-xl"><i class="fa-solid fa-user-gear text-xl"></i></div>
         </div>
         
-        <div data-filtro="FA" class="tarjeta-filtro bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-rose-300 transition-all duration-200">
+        <div data-filtro="FI" class="tarjeta-filtro bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between cursor-pointer hover:shadow-md hover:border-rose-300 transition-all duration-200">
             <div>
                 <p class="text-sm font-medium text-slate-500">Faltas</p>
-                <h3 class="text-3xl font-bold text-slate-900 mt-2">{{ total_faltas }}</h3>
-                <p class="text-xs text-rose-600 font-medium mt-1">Injustificadas detectadas</p>
+                <h3 class="text-2xl font-bold text-slate-900 mt-1.5">{{ total_faltas }}</h3>
+                <p class="text-xs text-rose-600 font-medium mt-1">Injustificadas / Ausencias</p>
             </div>
-            <div class="bg-rose-50 text-rose-600 p-4 rounded-xl"><i class="fa-solid fa-user-xmark text-2xl"></i></div>
+            <div class="bg-rose-50 text-rose-600 p-3 rounded-xl"><i class="fa-solid fa-user-xmark text-xl"></i></div>
         </div>
     </div>
 
@@ -78,7 +110,7 @@
         <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h4 class="font-bold text-slate-900">Tabla de Registro Diario</h4>
             <div class="flex gap-3">
-                <input type="date" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                <input type="date" value="{{ fecha_actual|date:'Y-m-d' }}" onchange="window.location.href='?fecha=' + this.value" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
                 <select class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
                     <option>Todos los Equipos</option>
                     <option>Equipo A</option>
@@ -101,7 +133,7 @@
                 <tbody id="tabla-asistencia-body" class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
                     {% for registro in asistencias_hoy %}
                     <tr class="fila-empleado hover:bg-slate-50/70 transition" data-estado="{{ registro.estado }}">
-                        <td class="py-4 px-6 text-slate-900 font-semibold">{{ registro.empleado.nombre }} {{ registro.empleado.apellido }}</td>
+                        <td class="py-4 px-6 text-slate-900 font-semibold">{{ registro.empleado.nombre }} {{ registro.empleado.apellido|default_if_none:"" }}</td>
                         <td class="py-4 px-6 text-slate-500">#{{ registro.empleado.no_empleado }}</td>
                         <td class="py-4 px-6">
                             <p class="text-xs text-slate-400 font-normal">{{ registro.empleado.campana }}</p>
@@ -114,14 +146,18 @@
                             <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold">Asistencia</span>
                             {% elif registro.estado == 'RE' %}
                             <span class="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold">Retardo</span>
-                            {% else %}
+                            {% elif registro.estado == 'FXH' %}
+                            <span class="bg-violet-50 text-violet-700 px-3 py-1 rounded-full text-xs font-bold">Falta por Hora</span>
+                            {% elif registro.estado == 'FI' %}
                             <span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-bold">Falta</span>
+                            {% else %}
+                            <span class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-bold">{{ registro.estado }}</span>
                             {% endif %}
                         </td>
                     </tr>
                     {% empty %}
                     <tr id="fila-vacia">
-                        <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">No se han subido registros de asistencia para el día de hoy.</td>
+                        <td colspan="6" class="py-8 px-6 text-center text-slate-400 font-medium">No se han encontrado registros de asistencia para el día seleccionado.</td>
                     </tr>
                     {% endfor %}
                     <tr id="sin-resultados" class="hidden">
@@ -133,19 +169,63 @@
     </div>
 </div>
 
-<script>
-    // Pone la fecha del día de hoy de forma dinámica
-    const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    document.getElementById('fecha-actual').textContent = new Date().toLocaleDateString('es-ES', opciones);
+<div id="modal-confirmacion" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 transition-all duration-300">
+    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onclick="cerrarModalConfirmacion()"></div>
+    <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl border border-slate-100 relative z-10 transform scale-95 transition-transform duration-300 flex flex-col items-center text-center">
+        <div class="w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center text-rose-500 mb-4 shadow-inner">
+            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-slate-900 tracking-tight">¿Confirmar eliminación?</h3>
+        <p class="text-sm text-slate-500 mt-2.5 leading-relaxed">
+            Estás a punto de eliminar permanentemente <span class="font-semibold text-slate-800">todo el historial de asistencias y faltas</span> del sistema. Esta acción no se puede deshacer.
+        </p>
+        <div class="flex items-center gap-3 w-full mt-6">
+            <button type="button" onclick="cerrarModalConfirmacion()" class="flex-1 cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl text-sm transition border border-slate-200">
+                Cancelar
+            </button>
+            <button type="button" onclick="ejecutarLimpiezaTotal()" class="flex-1 cursor-pointer bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl text-sm transition shadow-md shadow-red-200">
+                Eliminar Todo
+            </button>
+        </div>
+    </div>
+</div>
 
-    // LOGICA DE FILTRADO INTERACTIVO
+<script>
+    // MODIFICACIÓN: Eliminamos el JavaScript viejo que forzaba el "new Date()" local,
+    // ya que ahora la fecha se pinta directo desde el servidor arriba.
+
+    function abrirModalConfirmacion() {
+        const modal = document.getElementById('modal-confirmacion');
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.querySelector('.transform').classList.remove('scale-95');
+            modal.querySelector('.transform').classList.add('scale-100');
+        }, 10);
+    }
+
+    function cerrarModalConfirmacion() {
+        const modal = document.getElementById('modal-confirmacion');
+        modal.querySelector('.transform').classList.remove('scale-100');
+        modal.querySelector('.transform').classList.add('scale-95');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 150);
+    }
+
+    function ejecutarLimpiezaTotal() {
+        document.getElementById('form-limpiar-todo').submit();
+    }
+
+    // INTERACCIONES Y FILTRADO AVANZADO CON LA SIGLA FI CORREGIDA
     document.addEventListener('DOMContentLoaded', function() {
         const tarjetas = document.querySelectorAll('.tarjeta-filtro');
         const filas = document.querySelectorAll('.fila-empleado');
         const filaSinResultados = document.getElementById('sin-resultados');
 
         tarjetas.forEach(tarjeta => {
-            tarjeta.addEventListener('click', function() {
+            tarjeta.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
                 const filtroElegido = this.getAttribute('data-filtro');
                 
                 if (this.classList.contains('ring-2')) {
@@ -157,13 +237,13 @@
                 desmarcarTarjetas();
                 if (filtroElegido === 'AS') this.classList.add('ring-2', 'ring-emerald-500', 'bg-emerald-50/20');
                 if (filtroElegido === 'RE') this.classList.add('ring-2', 'ring-amber-500', 'bg-amber-50/20');
-                if (filtroElegido === 'FA') this.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/20');
+                if (filtroElegido === 'FXH') this.classList.add('ring-2', 'ring-violet-500', 'bg-violet-50/20');
+                if (filtroElegido === 'FI') this.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/20');
 
                 let filasVisibles = 0;
                 filas.forEach(fila => {
                     const estadoFila = fila.getAttribute('data-estado');
-                    
-                    if (estadoFila === filtroElegido || (filtroElegido === 'FA' && estadoFila !== 'AS' && estadoFila !== 'RE')) {
+                    if (estadoFila === filtroElegido) {
                         fila.style.display = '';
                         filasVisibles++;
                     } else {
@@ -179,9 +259,16 @@
             });
         });
 
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.tarjeta-filtro')) {
+                desmarcarTarjetas();
+                mostrarTodasLasFilas();
+            }
+        });
+
         function desmarcarTarjetas() {
             tarjetas.forEach(t => {
-                t.classList.remove('ring-2', 'ring-emerald-500', 'ring-amber-500', 'ring-rose-500', 'bg-emerald-50/20', 'bg-amber-50/20', 'bg-rose-50/20');
+                t.classList.remove('ring-2', 'ring-emerald-500', 'ring-amber-500', 'ring-violet-500', 'ring-rose-500', 'bg-emerald-50/20', 'bg-amber-50/20', 'bg-violet-50/20', 'bg-rose-50/20');
             });
         }
 

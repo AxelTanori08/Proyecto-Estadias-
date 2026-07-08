@@ -1,12 +1,19 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
-# CORREGIDO: Se removió Departamento y Puesto de la importación
-from .models import Empleado, Asistencia, PeriodoNomina, ReciboNomina, DetalleNomina
+# CORREGIDO: Se añadió EstadoAsistencia a las importaciones de modelos
+from .models import Empleado, Asistencia, PeriodoNomina, ReciboNomina, DetalleNomina, EstadoAsistencia
 from .services import procesar_asistencia_y_nomina
 
-# Registros simples complementarios (CORREGIDO: Se quitaron Departamento y Puesto)
+# Registros simples complementarios
 admin.site.register(Asistencia)
+
+# 🔄 REGISTRO DEL CATÁLOGO DINÁMICO DE ESTADOS DE ASISTENCIA
+@admin.register(EstadoAsistencia)
+class EstadoAsistenciaAdmin(admin.ModelAdmin):
+    list_display = ['codigo', 'nombre']
+    search_fields = ['codigo', 'nombre']
+
 
 class DetalleNominaInline(admin.TabularInline):
     model = DetalleNomina
@@ -28,7 +35,6 @@ class PeriodoNominaAdmin(admin.ModelAdmin):
 @admin.register(ReciboNomina)
 class ReciboNominaAdmin(admin.ModelAdmin):
     list_display = ['id', 'empleado', 'periodo', 'neto_a_pagar', 'link_descarga_pdf']
-    # CORREGIDO: Se quitó 'empleado__departamento' del list_filter
     list_filter = ['periodo']
     search_fields = ['empleado__nombre', 'empleado__apellido']
     inlines = [DetalleNominaInline]
@@ -46,7 +52,6 @@ class ReciboNominaAdmin(admin.ModelAdmin):
 
 @admin.register(Empleado)
 class EmpleadoAdmin(admin.ModelAdmin):
-    # CORREGIDO: Se cambiaron las referencias de relaciones por los campos de texto correspondientes
-    list_display = ['id', 'no_empleado', 'nombre', 'apellido', 'curp', 'puesto', 'salario', 'estado'] # ⬅️ Agregado aquí
+    list_display = ['id', 'no_empleado', 'nombre', 'apellido', 'curp', 'puesto', 'salario', 'estado']
     list_filter = ['estado', 'turno', 'campana']
     search_fields = ['nombre', 'apellido', 'curp', 'no_empleado', 'no_nomina']

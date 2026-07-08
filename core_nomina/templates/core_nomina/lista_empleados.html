@@ -3,12 +3,16 @@
 {% block content %}
 <div class="space-y-8">
     
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Plantilla de Personal</h2>
             <p class="text-sm text-slate-500 mt-1">Catálogo general de colaboradores y asignaciones del sistema.</p>
         </div>
-        <div>
+        <div class="flex items-center gap-3">
+            <a href="{% url 'cargar_personal_excel' %}" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-file-excel"></i> Cargar desde Excel
+            </a>
+            
             <a href="{% url 'registrar_empleado' %}" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-xl text-sm shadow-sm transition flex items-center gap-2">
                 <i class="fa-solid fa-user-plus"></i> Registrar Nuevo
             </a>
@@ -16,73 +20,95 @@
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+        <div class="overflow-x-auto w-full">
+            <table class="w-full text-left border-collapse text-sm text-slate-800">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="py-4 px-6">No. Emp</th>
-                        <th class="py-4 px-6">Nombre del Empleado</th>
-                        <th class="py-4 px-6">Puesto</th>
-                        <th class="py-4 px-6">Campaña / Turno</th>
-                        <th class="py-4 px-6">Horario / Días</th>
-                        <th class="py-4 px-6 text-right">Salario</th>
-                        <th class="py-4 px-6">Supervisor</th>
-                        <th class="py-4 px-6 text-center">Estatus</th>
-                        <th class="py-4 px-6 text-center">Acciones</th>
+                        <th class="py-4 px-5">No. Emp</th>
+                        <th class="py-4 px-5">Nombre del Empleado / Identificadores</th>
+                        <th class="py-4 px-5">Semanas (Entrada/Baja)</th>
+                        <th class="py-4 px-5">Puesto</th>
+                        <th class="py-4 px-5">Campaña / Turno</th>
+                        <th class="py-4 px-5">Supervisor</th>
+                        <th class="py-4 px-5 text-center">Estatus Op.</th>
+                        <th class="py-4 px-5 text-center">IMSS</th>
+                        <th class="py-4 px-5">Horario / Días</th>
+                        <th class="py-4 px-5 text-right">Salario</th>
+                        <th class="py-4 px-5 text-center">Acciones</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
+                <tbody class="divide-y divide-slate-100 font-medium text-slate-700">
                     {% for emp in empleados %}
-                    <tr class="hover:bg-slate-50/70 transition">
-                        <td class="py-4 px-6 font-mono text-xs text-slate-900 font-bold">
+                    <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="py-4 px-5 font-mono text-xs text-slate-900 font-bold whitespace-nowrap">
                             ID: {{ emp.no_empleado|default:"--" }}
                         </td>
                         
-                        <td class="py-4 px-6">
-                            <p class="text-slate-900 font-semibold">{{ emp.nombre }} {{ emp.apellido }}</p>
-                            <p class="text-xs text-slate-400 font-mono mt-0.5">{{ emp.curp|default:"" }}</p>
+                        <td class="py-4 px-5 whitespace-nowrap">
+                            <p class="text-slate-900 font-semibold">{{ emp.nombre }}</p>
+                            <div class="flex items-center gap-3 text-xs text-slate-400 font-mono mt-0.5">
+                                {% if emp.curp %}<span><strong>CURP:</strong> {{ emp.curp }}</span>{% endif %}
+                                {% if emp.rfc %}<span><strong>RFC:</strong> {{ emp.rfc }}</span>{% endif %}
+                                {% if emp.sexo %}<span class="bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded font-sans font-bold">{{ emp.sexo }}</span>{% endif %}
+                            </div>
                         </td>
                         
-                        <td class="py-4 px-6 text-slate-600">
+                        <td class="py-4 px-5 whitespace-nowrap">
+                            <p class="text-slate-900 text-xs"><span class="text-slate-400 font-semibold">Entrada:</span> {{ emp.semana_entrada|default:"--" }}</p>
+                            <p class="text-slate-500 text-xs mt-0.5"><span class="text-slate-400 font-semibold">Baja:</span> {{ emp.semana_baja|default:"--" }}</p>
+                        </td>
+                        
+                        <td class="py-4 px-5 text-slate-600 whitespace-nowrap">
                             {{ emp.puesto|default:"--" }}
                         </td>
                         
-                        <td class="py-4 px-6">
+                        <td class="py-4 px-5 whitespace-nowrap">
                             <p class="text-slate-900">{{ emp.campana|default:"--" }}</p>
-                            <span class="inline-block bg-amber-50 text-amber-700 px-2 py-0.5 rounded text-xs font-bold mt-1">
+                            <span class="inline-block bg-amber-50 text-amber-700 px-2 py-0.5 rounded text-xs font-bold mt-1 uppercase">
                                 {{ emp.turno|default:"--" }}
                             </span>
                         </td>
 
-                        <td class="py-4 px-6 text-xs text-slate-600">
-                            <p class="font-mono"><i class="fa-regular fa-clock text-slate-400 mr-1"></i>{{ emp.hora_entrada|default:"--" }} - {{ emp.hora_salida|default:"--" }}</p>
-                            <p class="text-slate-400 mt-0.5">{{ emp.dias_laborar|default:"--" }} ({{ emp.horas|default:"0" }}h)</p>
-                        </td>
-
-                        <td class="py-4 px-6 text-right font-mono font-semibold text-slate-900">
-                            ${{ emp.salario|default:"0.00" }}
-                        </td>
-                        
-                        <td class="py-4 px-6 text-slate-600">
+                        <td class="py-4 px-5 text-slate-600 whitespace-nowrap">
                             {{ emp.supervisor|default:"--" }}
                         </td>
-                        
-                        <td class="py-4 px-6 text-center">
-                            {% if emp.estado == 'A' or emp.estado == 'Activo' %}
-                            <span class="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold">Activo</span>
+
+                        <td class="py-4 px-5 text-center whitespace-nowrap">
+                            <span class="inline-block bg-blue-50 text-blue-700 px-2 py-1 rounded-md text-xs font-bold uppercase">
+                                {{ emp.estatus_operativo|default:"PRESENCIAL" }}
+                            </span>
+                        </td>
+
+                        <td class="py-4 px-5 text-center whitespace-nowrap">
+                            {% if emp.imss == 'SI' %}
+                            <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-bold">SI</span>
+                            {% elif emp.imss == 'NO' %}
+                            <span class="bg-red-100 text-red-800 px-2 py-0.5 rounded text-xs font-bold">NO</span>
                             {% else %}
-                            <span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-bold">Inactivo</span>
+                            <span class="text-slate-500 text-xs">{{ emp.imss|default:"--" }}</span>
                             {% endif %}
                         </td>
+
+                        <td class="py-4 px-5 text-xs text-slate-600 whitespace-nowrap">
+                            <p class="font-mono text-slate-900">
+                                <i class="fa-regular fa-clock text-slate-400 mr-1"></i>
+                                {{ emp.hora_entrada|time:"g:i A"|default:"--" }} - {{ emp.hora_salida|time:"g:i A"|default:"--" }}
+                            </p>
+                            <p class="text-slate-400 mt-0.5">{{ emp.dias_laborar|default:"--" }} ({{ emp.horas|default:"0" }})</p>
+                        </td>
+
+                        <td class="py-4 px-5 text-right font-mono font-semibold text-slate-900 whitespace-nowrap">
+                            ${% if emp.salario %}{{ emp.salario }}{% else %}0.00{% endif %}
+                        </td>
                         
-                        <td class="py-4 px-6 text-center">
+                        <td class="py-4 px-5 text-center whitespace-nowrap">
                             <div class="flex items-center justify-center gap-4">
                                 <a href="{% url 'editar_empleado' emp.id %}" class="text-slate-400 hover:text-blue-600 transition text-lg" title="Editar Colaborador">
                                     <i class="fa-solid fa-user-gear"></i>
                                 </a>
 
                                 <button type="button" 
-                                        onclick="abrirModalEliminar('{{ emp.id }}', '{{ emp.nombre }} {{ emp.apellido }}')"
+                                        onclick="abrirModalEliminar('{{ emp.id }}', '{{ emp.nombre }}')"
                                         class="text-slate-400 hover:text-red-600 transition text-lg flex items-center justify-center" 
                                         title="Eliminar Colaborador">
                                     <i class="fa-solid fa-trash-can"></i>
@@ -92,7 +118,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="9" class="py-8 px-6 text-center text-slate-400 font-medium">No hay colaboradores registrados en el sistema.</td>
+                        <td colspan="11" class="py-8 px-5 text-center text-slate-400 font-medium">No hay colaboradores registrados en el sistema.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -136,11 +162,9 @@
         const textNombre = document.getElementById('nombreEmpleadoModal');
         const form = document.getElementById('formEliminar');
 
-        // Insertar dinámicamente el nombre y la URL correcta de Django
         textNombre.innerText = nombreCompleto;
-        form.action = `/empleado/eliminar/${id}/`; // Asegúrate de que coincida con el patrón de tu urls.py
+        form.action = `/empleado/eliminar/${id}/`;
 
-        // Mostrar con transiciones suaves
         modal.classList.remove('hidden');
         setTimeout(() => {
             container.classList.remove('scale-95', 'opacity-0');
@@ -160,7 +184,6 @@
         }, 200);
     }
 
-    // Cerrar si se da click fuera del recuadro blanco
     document.getElementById('modalEliminar').addEventListener('click', function(e) {
         if (e.target === this) {
             cerrarModalEliminar();

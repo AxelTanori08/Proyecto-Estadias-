@@ -1,0 +1,58 @@
+{% extends 'core_nomina/base.html' %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto space-y-6">
+    <div>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Carga Masiva de Personal</h2>
+        <p class="text-sm text-slate-500 mt-1">Sube la plantilla de Prenómina Operativa en formato Excel o CSV para registrar o actualizar colaboradores automáticamente.</p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-8">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <div class="space-y-2">
+                <label class="block text-sm font-medium text-slate-700">Selecciona el Archivo</label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-slate-300 border-dashed rounded-xl hover:border-blue-500 transition cursor-pointer bg-slate-50 relative">
+                    <div class="space-y-1 text-center">
+                        <svg class="mx-auto h-12 w-12 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M28 8H12a4 4 0 00-4 4v20a4 4 0 004 4h16l12-12V12a4 4 0 00-4-4zm-4 24h-8v-2h8v2zm0-4h-8v-2h8v2zm0-4h-8v-2h8v2zm4-6v-4h4v4h-4z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="flex text-sm text-slate-600">
+                            <span class="font-medium text-blue-600 hover:text-blue-500">Busca un archivo</span>
+                            <p class="pl-1">o arrástralo aquí</p>
+                        </div>
+                        <p class="text-xs text-slate-500">Formatos admitidos: .xlsx, .xls, .csv</p>
+                    </div>
+                    <input type="file" name="archivo_excel" accept=".xlsx, .xls, .csv" required class="absolute inset-0 opacity-0 cursor-pointer" onchange="actualizarNombre(this)">
+                </div>
+                <div id="file-name-preview" class="text-sm text-blue-600 font-medium hidden mt-2 text-center"></div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 text-xs text-blue-800 space-y-1">
+                <p class="font-semibold text-sm mb-1">💡 Notas sobre las columnas del archivo:</p>
+                <p>• Asegúrate de mantener los encabezados de columnas idénticos: <code class="bg-blue-100 px-1 rounded font-mono">NOMBRE COMPLETO</code>, <code class="bg-blue-100 px-1 rounded font-mono">NO. EMPLEADO</code>, <code class="bg-blue-100 px-1 rounded font-mono">TURNO</code>, etc.</p>
+                <p>• Si la columna <code class="bg-blue-100 px-1 rounded font-mono">BAJA SEMANAL</code> está vacía, el sistema le asignará <code class="bg-blue-100 px-1 rounded font-mono">---</code> de forma automática.</p>
+                <p>• El sistema actualizará los datos si detecta que el colaborador ya existe.</p>
+            </div>
+
+            <div class="flex justify-end gap-4 border-t border-slate-100 pt-6">
+                <a href="{% url 'lista_empleados' %}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">Cancelar</a>
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition shadow-sm">Procesar y Cargar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function actualizarNombre(input) {
+    const preview = document.getElementById('file-name-preview');
+    if (input.files && input.files[0]) {
+        preview.textContent = "📄 Archivo seleccionado: " + input.files[0].name;
+        preview.classList.remove('hidden');
+    } else {
+        preview.classList.add('hidden');
+    }
+}
+</script>
+{% endblock %}

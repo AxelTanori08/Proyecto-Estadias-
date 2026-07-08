@@ -1,82 +1,121 @@
 {% extends 'core_nomina/base.html' %}
 
 {% block content %}
-<div class="space-y-8">
-    
-    <div class="flex items-center justify-between">
-        <div>
-            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Reporte de Asistencia Semanal</h2>
-            <p class="text-sm text-slate-500 mt-1">Registros del: <span class="font-semibold text-slate-700">{{ inicio_semana|date:"d M" }}</span> al <span class="font-semibold text-slate-700">{{ fin_semana|date:"d M, Y" }}</span></p>
-        </div>
+<div class="space-y-6">
+    <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <form method="GET" action="{% url 'asistencia_semanal' %}" class="space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Reporte de Asistencia Semanal</h2>
+                    <p class="text-sm text-slate-500 mt-1">Monitoreo, filtrado y corrección en tiempo real del estatus del personal.</p>
+                </div>
+                
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Desde:</label>
+                        <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="bg-transparent text-sm text-slate-700 focus:outline-none">
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                        <label class="text-xs font-bold text-slate-500 uppercase">Hasta:</label>
+                        <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="bg-transparent text-sm text-slate-700 focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-center">
+                <div class="relative">
+                    <input type="text" name="buscar" value="{{ buscar }}" placeholder="Buscar por nombre o # emp..." 
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                </div>
+
+                <div>
+                    <select name="campana" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                        <option value="">-- Filtrar por Campaña --</option>
+                        {% for camp in todas_campanas %}
+                        <option value="{{ camp }}" {% if campana_seleccionada == camp %}selected{% endif %}>{{ camp }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+                        🔍 Aplicar Filtros
+                    </button>
+                </div>
+
+                <div>
+                    <a href="{% url 'descargar_asistencia_excel' %}?buscar={{ buscar }}&campana={{ campana_seleccionada }}&fecha_inicio={{ fecha_inicio }}&fecha_fin={{ fecha_fin }}" 
+                       class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-2.5 rounded-xl transition shadow-sm flex items-center justify-center gap-2 text-center decoration-none whitespace-nowrap">
+                        📥 Descargar Excel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-800 flex items-center gap-2">
+        <span>💡</span>
+        <p><strong>Modificación rápida:</strong> Haz <strong>doble clic</strong> sobre cualquier celda de estado para cambiar el estatus directamente sin salir de esta pantalla.</p>
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-slate-100">
-            <h4 class="font-bold text-slate-900">Registros Guardados de la Semana</h4>
-        </div>
-        
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[1200px]">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
-                        <th class="py-4 px-6 text-center">ID</th>
-                        <th class="py-4 px-6">Empleado</th>
-                        <th class="py-4 px-6">Campaña</th>
-                        <th class="py-4 px-6">Puesto / Depto.</th>
-                        <th class="py-4 px-6">Supervisor</th>
-                        <th class="py-4 px-6 text-center">Turno / Horario</th>
-                        <th class="py-4 px-6 text-center">Fecha</th>
-                        <th class="py-4 px-4 text-center">Entrada</th>
-                        <th class="py-4 px-4 text-center">Salida</th>
-                        <th class="py-4 px-6 text-center">Estatus</th>
+                    <tr class="bg-indigo-900 border-b border-indigo-950 text-[11px] font-bold text-white uppercase tracking-wider">
+                        <th class="py-3 px-3 border-r border-indigo-800">Semana Ingreso</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">Baja Semanal</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">Puesto</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">Campaña</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">Turno</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">Supervisor</th>
+                        <th class="py-3 px-3 border-r border-indigo-800">No. Emp</th>
+                        <th class="py-3 px-4 border-r border-indigo-800 min-w-[200px]">Nombre Completo</th>
+                        <th class="py-3 px-4 border-r border-indigo-800 bg-blue-700 text-center text-white">Detalle Semanal</th>
+                        
+                        {% for dia in dias_rango %}
+                        <th class="py-3 px-2 text-center border-r border-indigo-800 bg-slate-800 text-[10px] font-mono min-w-[95px] text-white">
+                            {{ dia|date:"d/m/Y" }}
+                        </th>
+                        {% endfor %}
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-sm font-medium text-slate-700">
-                    {% for registro in asistencias_semana %}
-                    <tr class="hover:bg-slate-50/70 transition">
-                        <td class="py-4 px-6 text-center font-mono text-slate-500 font-semibold">#{{ registro.empleado.no_empleado|default:"--" }}</td>
-                        
-                        <td class="py-4 px-6 text-slate-900 font-semibold">{{ registro.empleado.nombre }} {{ registro.empleado.apellido }}</td>
-                        
-                        <td class="py-4 px-6">
-                            <span class="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg text-xs font-bold">
-                                {{ registro.empleado.campana }}
-                            </span>
+                <tbody class="divide-y divide-slate-200 text-xs font-medium text-slate-700">
+                    {% for item in lista_nomina %}
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-500 font-normal">{{ item.empleado.semana_entrada|default:"SEM 01" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-rose-600 font-semibold">{{ item.empleado.baja_semanal|default:"---" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 uppercase">{{ item.empleado.puesto|default:"EJECUTIVO TELEFONICO" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100">{{ item.empleado.campana|default:"PREPAGO" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-amber-700 font-semibold">{{ item.empleado.turno|default:"MATUTINO" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 text-slate-600">{{ item.empleado.supervisor|default:"ALAN MENDOZA" }}</td>
+                        <td class="py-2.5 px-3 border-r border-slate-100 font-mono text-slate-500">#{{ item.empleado.no_empleado|default:item.empleado.id }}</td>
+                        <td class="py-2.5 px-4 border-r border-slate-100 font-bold text-slate-900 bg-slate-50/50">
+                            {{ item.empleado.nombre }} {{ item.empleado.apellido|default_if_none:"" }}
                         </td>
-                        
-                        <td class="py-4 px-6">
-                            <p class="text-slate-800 font-medium">{{ registro.empleado.puesto.nombre }}</p>
-                            <p class="text-xs text-slate-400 font-normal">{{ registro.empleado.departamento.nombre }}</p>
-                        </td>
-                        
-                        <td class="py-4 px-6 text-slate-600 font-normal">{{ registro.empleado.supervisor }}</td>
-                        
-                        <td class="py-4 px-6 text-center">
-                            <p class="text-xs font-bold text-slate-700">{{ registro.empleado.get_turno_display }}</p>
-                            <p class="text-[11px] text-slate-400 font-mono">{{ registro.empleado.horario }}</p>
+                        <td class="py-2.5 px-4 border-r border-slate-100 bg-blue-50 text-blue-700 font-bold text-right font-mono">
+                            ${% if item.empleado.salario %}{{ item.empleado.salario }}{% else %}{{ item.salario_detalle }}{% endif %}
                         </td>
 
-                        <td class="py-4 px-6 text-center text-xs text-slate-600">{{ registro.fecha|date:"d/m/Y" }}</td>
-                        
-                        <td class="py-4 px-4 text-center font-mono text-xs text-slate-600">{{ registro.hora_entrada|default:"--" }}</td>
-                        <td class="py-4 px-4 text-center font-mono text-xs text-slate-600">{{ registro.hora_salida|default:"--" }}</td>
-                        
-                        <td class="py-4 px-6 text-center">
-                            {% if registro.estado == 'AS' %}
-                            <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold block text-center">Asistencia</span>
-                            {% elif registro.estado == 'RE' %}
-                            <span class="bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-xs font-bold block text-center">Retardo</span>
-                            {% elif registro.estado == 'FJ' %}
-                            <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-xs font-bold block text-center">Justificada</span>
-                            {% else %}
-                            <span class="bg-rose-50 text-rose-700 px-3 py-1 rounded-full text-xs font-bold block text-center">Falta</span>
-                            {% endif %}
+                        {% for dia_estado in item.cronograma %}
+                        <td class="celda-asistencia py-2.5 px-1.5 text-center border-r border-slate-100 font-bold text-[11px] tracking-tight cursor-pointer select-none transition-all"
+                            data-empleado-id="{{ item.empleado.id }}"
+                            data-fecha="{{ dia_estado.fecha }}"
+                            data-estado-actual="{{ dia_estado.estado }}"
+                            ondblclick="activarEdicionInline(this)">
+                            <span class="etiqueta-estado">{{ dia_estado.estado|default:"-" }}</span>
                         </td>
+                        {% endfor %}
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="10" class="py-12 px-6 text-center text-slate-400 font-medium">
-                            No se han encontrado registros guardados para esta semana.
+                        <td colspan="25" class="py-12 text-center text-slate-400 font-medium">
+                            <div class="flex flex-col items-center justify-center p-6">
+                                <span class="text-3xl mb-2">📁</span>
+                                <p>No se encontraron empleados coincidentes con los filtros seleccionados.</p>
+                            </div>
                         </td>
                     </tr>
                     {% endfor %}
@@ -85,4 +124,293 @@
         </div>
     </div>
 </div>
+
+<div id="modalNuevoEstatus" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-200">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden transform scale-95 transition-transform duration-200">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">✨</span>
+                <h3 class="text-base font-bold text-slate-900">Crear Nuevo Estatus de Asistencia</h3>
+            </div>
+            <button onclick="cerrarModalEstatus()" class="text-slate-400 hover:text-slate-600 text-lg font-bold cursor-pointer focus:outline-none">&times;</button>
+        </div>
+        <div class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Código Corto <span class="text-rose-500">*</span></label>
+                <input type="text" id="modalInputCodigo" placeholder="Ej: VAC, INC, PER" maxlength="5"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+                <p class="text-[11px] text-slate-400 mt-1">Máximo 5 caracteres en mayúsculas.</p>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">Descripción Completa <span class="text-rose-500">*</span></label>
+                <input type="text" id="modalInputNombre" placeholder="Ej: VACACIONES"
+                       class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-sm font-semibold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+            </div>
+        </div>
+        <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-100 flex items-center justify-end gap-2.5">
+            <button onclick="cerrarModalEstatus()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-200 transition cursor-pointer">
+                Cancelar
+            </button>
+            <button id="btnGuardarEstatusModal" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition cursor-pointer">
+                Guardar Estatus
+            </button>
+        </div>
+    </div>
+</div>
+
+{% if estados_disponibles %}
+    {{ estados_disponibles|json_script:"datos-estados" }}
+{% else %}
+    <script id="datos-estados" type="application/json">[]</script>
+{% endif %}
+
+<style>
+    .estado-asistencia { color: #047857 !important; background-color: #ecfdf5 !important; }
+    .estado-retardo { background-color: #fef3c7 !important; color: #92400e !important; }
+    .estado-falta { background-color: #e11d48 !important; color: #ffffff !important; }
+    .estado-falta-por-hora { background-color: #f3e8ff !important; color: #6b21a8 !important; }
+    .estado-incapacidad-permiso { background-color: #e0f2fe !important; color: #0369a1 !important; }
+    .estado-vacio { background-color: #f8fafc !important; color: #94a3b8 !important; font-weight: normal !important; }
+    .opcion-crear { font-weight: bold !important; color: #2563eb !important; background-color: #f0f5ff !important; }
+</style>
+
+<script>
+    let celdaActivaGlobal = null;
+    let listaEstatusGlobal = [
+        { codigo: 'AS' },
+        { codigo: 'RE' },
+        { codigo: 'FALTA' },
+        { codigo: 'FXH' }
+    ];
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const scriptEstados = document.getElementById('datos-estados');
+        if (scriptEstados && scriptEstados.textContent.trim()) {
+            try {
+                const opcionesBackend = JSON.parse(scriptEstados.textContent);
+                opcionesBackend.forEach(opt => {
+                    if (opt.codigo && !listaEstatusGlobal.some(e => e.codigo === opt.codigo)) {
+                        listaEstatusGlobal.push({ codigo: opt.codigo });
+                    }
+                });
+            } catch(e) {
+                console.error("Error cargando los estados iniciales:", e);
+            }
+        }
+
+        document.querySelectorAll('.celda-asistencia').forEach(celda => {
+            const estadoInicial = celda.getAttribute('data-estado-actual') || '';
+            aplicarColorCelda(celda, estadoInicial.trim());
+        });
+    });
+
+    function aplicarColorCelda(celda, estado) {
+        celda.classList.remove('estado-asistencia', 'estado-retardo', 'estado-falta', 'estado-falta-por-hora', 'estado-incapacidad-permiso', 'estado-vacio');
+        if (estado === 'AS' || estado === 'Asistencia') celda.classList.add('estado-asistencia');
+        else if (estado === 'RE') celda.classList.add('estado-retardo');
+        else if (estado === 'FALTA') celda.classList.add('estado-falta');
+        else if (estado === 'FXH') celda.classList.add('estado-falta-por-hora');
+        else if (estado === '' || estado === '-') celda.classList.add('estado-vacio');
+        else celda.classList.add('estado-incapacidad-permiso');
+    }
+
+    function activarEdicionInline(celda) {
+        if (celda.querySelector('select')) return;
+
+        const estadoActual = (celda.getAttribute('data-estado-actual') || '').trim();
+        const spanOriginal = celda.querySelector('.etiqueta-estado');
+        
+        const select = document.createElement('select');
+        select.className = "text-xs font-bold bg-white border border-slate-400 rounded p-0.5 focus:outline-none w-full text-slate-800 cursor-pointer shadow-sm";
+        
+        const optVacia = document.createElement('option');
+        optVacia.value = ''; optVacia.text = '-';
+        if (estadoActual === '') optVacia.selected = true;
+        select.appendChild(optVacia);
+
+        listaEstatusGlobal.forEach(opt => {
+            const option = document.createElement('option');
+            option.value = opt.codigo; option.text = opt.codigo;
+            if (opt.codigo === estadoActual) option.selected = true;
+            select.appendChild(option);
+        });
+
+        const optCrear = document.createElement('option');
+        optCrear.value = "__NUEVO_ESTADO__";
+        optCrear.text = "➕ Añadir nuevo estatus...";
+        optCrear.className = "opcion-crear";
+        select.appendChild(optCrear);
+
+        spanOriginal.classList.add('hidden');
+        celda.appendChild(select);
+        select.focus();
+
+        const guardarCambio = function() {
+            const nuevoEstado = select.value;
+            const empId = celda.getAttribute('data-empleado-id');
+            const fecha = celda.getAttribute('data-fecha');
+
+            if (nuevoEstado === "__NUEVO_ESTADO__") {
+                celdaActivaGlobal = celda;
+                abrirModalEstatus();
+                return;
+            }
+
+            if (nuevoEstado !== estadoActual) {
+                spanOriginal.innerText = nuevoEstado === '' ? '-' : nuevoEstado;
+                celda.setAttribute('data-estado-actual', nuevoEstado);
+                aplicarColorCelda(celda, nuevoEstado);
+
+                fetch("{% url 'actualizar_asistencia_inline' %}", {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        accion: 'guardar_asistencia',
+                        empleado_id: empId,
+                        fecha: fecha,
+                        estado: nuevoEstado
+                    })
+                })
+                .then(res => {
+                    if(!res.ok) throw new Error("Error en la respuesta");
+                    return res.json();
+                })
+                .then(data => {
+                    if (data.status !== 'success') {
+                        alert("Error al guardar: " + (data.message || "Inténtalo de nuevo."));
+                        spanOriginal.innerText = estadoActual === '' ? '-' : estadoActual;
+                        celda.setAttribute('data-estado-actual', estadoActual);
+                        aplicarColorCelda(celda, estadoActual);
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("Error de red. No se guardó el cambio.");
+                });
+            }
+            restaurarCelda();
+        };
+
+        select.onchange = guardarCambio;
+        
+        const detectarClickFuera = function(e) {
+            if (!select.contains(e.target)) {
+                restaurarCelda();
+                document.removeEventListener('mousedown', detectarClickFuera);
+            }
+        };
+        setTimeout(() => document.addEventListener('mousedown', detectarClickFuera), 50);
+
+        function restaurarCelda() {
+            spanOriginal.classList.remove('hidden');
+            select.remove();
+        }
+    }
+
+    function abrirModalEstatus() {
+        if (!celdaActivaGlobal) return;
+
+        const modal = document.getElementById('modalNuevoEstatus');
+        const contenedor = modal.querySelector('.max-w-md');
+        
+        const empId = celdaActivaGlobal.getAttribute('data-empleado-id');
+        const fecha = celdaActivaGlobal.getAttribute('data-fecha');
+        const span = celdaActivaGlobal.querySelector('.etiqueta-estado');
+        const celdaObjetivo = celdaActivaGlobal;
+
+        document.getElementById('modalInputCodigo').value = "";
+        document.getElementById('modalInputNombre').value = "";
+        
+        modal.classList.remove('hidden');
+        setTimeout(() => {
+            modal.classList.remove('opacity-0');
+            contenedor.classList.remove('scale-95');
+        }, 10);
+
+        document.getElementById('btnGuardarEstatusModal').onclick = function() {
+            const nuevoCodigo = document.getElementById('modalInputCodigo').value.toUpperCase().trim();
+            const nuevoNombre = document.getElementById('modalInputNombre').value.toUpperCase().trim();
+
+            if(!nuevoCodigo || !nuevoNombre) {
+                alert("Por favor completa todos los campos.");
+                return;
+            }
+
+            fetch("{% url 'actualizar_asistencia_inline' %}", {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    accion: 'crear_estado',
+                    codigo: nuevoCodigo,
+                    nombre: nuevoNombre
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    if (!listaEstatusGlobal.some(e => e.codigo === data.codigo)) {
+                        listaEstatusGlobal.push({ codigo: data.codigo });
+                    }
+
+                    if(span) span.innerText = data.codigo;
+                    celdaObjetivo.setAttribute('data-estado-actual', data.codigo);
+                    aplicarColorCelda(celdaObjetivo, data.codigo);
+
+                    return fetch("{% url 'actualizar_asistencia_inline' %}", {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        },
+                        body: JSON.stringify({
+                            accion: 'guardar_asistencia',
+                            empleado_id: empId,
+                            fecha: fecha,
+                            estado: data.codigo
+                        })
+                    });
+                } else {
+                    throw new Error(data.message || 'Error al guardar el estatus.');
+                }
+            })
+            .then(res => res ? res.json() : null)
+            .then(dataAsig => {
+                if(dataAsig && dataAsig.status !== 'success') {
+                    alert("El estatus se creó pero no se pudo vincular a la celda diaria: " + dataAsig.message);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Ocurrió un error en la transacción: " + err.message);
+            });
+
+            cerrarModalEstatus();
+        };
+    }
+
+    function cerrarModalEstatus() {
+        const modal = document.getElementById('modalNuevoEstatus');
+        const contenedor = modal.querySelector('.max-w-md');
+        
+        modal.classList.add('opacity-0');
+        contenedor.classList.add('scale-95');
+        
+        setTimeout(() => {
+            modal.classList.add('hidden');
+            if(celdaActivaGlobal) {
+                const select = celdaActivaGlobal.querySelector('select');
+                if(select) select.remove();
+                const span = celdaActivaGlobal.querySelector('.etiqueta-estado');
+                if(span) span.classList.remove('hidden');
+            }
+            celdaActivaGlobal = null;
+        }, 200);
+    }
+</script>
 {% endblock %}

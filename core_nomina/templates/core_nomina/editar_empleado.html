@@ -3,8 +3,8 @@
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">
     <div>
-        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Gestión de Personal</h2>
-        <p class="text-sm text-slate-500 mt-1">Modificar los datos del colaborador en el sistema general.</p>
+        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Modificar Colaborador</h2>
+        <p class="text-sm text-slate-500 mt-1">Editando la información de: <span class="font-semibold text-slate-700">{{ empleado.nombre }}</span></p>
     </div>
 
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden p-8">
@@ -13,90 +13,113 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Nombre(s)</label>
-                    <input type="text" name="nombre" value="{{ empleado.nombre }}" required placeholder="Ej. Juan Carlos" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Apellido(s)</label>
-                    <input type="text" name="apellido" value="{{ empleado.apellido }}" required placeholder="Ej. Pérez Gómez" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">No. de Empleado</label>
-                    <input type="text" name="no_empleado" value="{{ empleado.no_empleado }}" required placeholder="Ej. EMP-001" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <input type="text" name="no_empleado" value="{{ empleado.no_empleado|default:'' }}" placeholder="Ej. 17" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Nombre Completo</label>
+                    <input type="text" name="nombre" value="{{ empleado.nombre }}" required placeholder="Ej. CARRANZA SERRANO ANA GABRIELA" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Semana de Entrada</label>
+                    <input type="text" name="semana_entrada" value="{{ empleado.semana_entrada|default:'' }}" placeholder="Ej. SEM 05 2020 G1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Baja Semanal</label>
+                    <input type="text" name="semana_baja" value="{{ empleado.semana_baja|default:'' }}" placeholder="Ej. 15" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">CURP</label>
-                    <input type="text" name="curp" value="{{ empleado.curp }}" maxlength="18" required placeholder="18 caracteres" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500 uppercase">
+                    <input type="text" name="curp" value="{{ empleado.curp|default:'' }}" placeholder="Ej. CURP123456XXXXXX" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Fecha de Ingreso</label>
-                    <input type="date" name="fecha_ingreso" value="{{ empleado.fecha_ingreso|date:'Y-m-d' }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">RFC</label>
+                    <input type="text" name="rfc" value="{{ empleado.rfc|default:'' }}" placeholder="Ej. RFC123456" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">Puesto</label>
-                    <input type="text" name="puesto" value="{{ empleado.puesto }}" required placeholder="Ej. Agente Telefónico" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Salario ($)</label>
-                    <input type="number" step="0.01" name="salario" value="{{ empleado.salario }}" required placeholder="Ej. 350.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <input type="text" name="puesto" value="{{ empleado.puesto }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">Campaña</label>
-                    <input type="text" name="campana" value="{{ empleado.campana }}" required placeholder="Ej. General o Campaña A" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <input type="text" name="campana" value="{{ empleado.campana }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Turno asignado</label>
-                    <select name="turno" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
-                        <option value="M" {% if empleado.turno == 'M' %}selected{% endif %}>Matutino</option>
-                        <option value="V" {% if empleado.turno == 'V' %}selected{% endif %}>Vespertino</option>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Turno</label>
+                    <input type="text" name="turno" value="{{ empleado.turno }}" placeholder="Ej. MATUTINO o VESPERTINO" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Supervisor</label>
+                    <input type="text" name="supervisor" value="{{ empleado.supervisor }}" placeholder="Ej. ALAN MENDOZA" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Estatus Laboral</label>
+                    <input type="text" name="estatus_operativo" value="{{ empleado.estatus_operativo }}" placeholder="Ej. PRESENCIAL / HOME OFFICE" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">¿Tiene IMSS?</label>
+                    <input type="text" name="imss" value="{{ empleado.imss|default:'' }}" placeholder="SI / NO" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500" style="text-transform: uppercase;">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Sexo</label>
+                    <select name="sexo" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
+                        <option value="" {% if not empleado.sexo %}selected{% endif %} disabled>Selecciona una opción</option>
+                        <option value="M" {% if empleado.sexo == 'M' %}selected{% endif %}>Masculino (M)</option>
+                        <option value="F" {% if empleado.sexo == 'F' %}selected{% endif %}>Femenino (F)</option>
                     </select>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Entrada (AM/PM)</label>
-                    <input type="time" name="hora_entrada" value="{{ empleado.hora_entrada|time:'H:i' }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Salida (AM/PM)</label>
-                    <input type="time" name="hora_salida" value="{{ empleado.hora_salida|time:'H:i' }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Supervisor a Cargo</label>
-                    <input type="text" name="supervisor" value="{{ empleado.supervisor }}" required placeholder="Ej. Alan" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Fecha de Ingreso</label>
+                    <input type="date" name="fecha_ingreso" value="{{ fecha_formato }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
                     <label class="block text-sm font-medium text-slate-700 mb-2">Días a Laborar</label>
-                    <input type="text" name="dias_laborar" value="{{ empleado.dias_laborar }}" required placeholder="Ej. Lunes a Sábado" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <input type="text" name="dias_laborar" value="{{ empleado.dias_laborar }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Horas Diarias</label>
-                    <input type="number" name="horas" value="{{ empleado.horas }}" required placeholder="Ej. 8" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Horas de Jornada</label>
+                    <input type="text" name="horas" value="{{ empleado.horas }}" placeholder="Ej. 6 HORAS" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-slate-700 mb-2">Estado del Colaborador</label>
-                    <select name="estado" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-600 focus:outline-none focus:border-blue-500">
-                        <option value="A" {% if empleado.estado == 'A' %}selected{% endif %}>Activo</option>
-                        <option value="B" {% if empleado.estado == 'B' %}selected{% endif %}>Baja</option>
-                    </select>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Entrada (Para Checador)</label>
+                    <input type="time" name="hora_entrada" value="{{ hora_entrada_formato }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Hora de Salida (Para Checador)</label>
+                    <input type="time" name="hora_salida" value="{{ hora_salida_formato }}" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-2">Salario Diario / Mensual</label>
+                    <div class="relative rounded-xl shadow-sm">
+                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+                            <span class="text-slate-500 text-sm">$</span>
+                        </div>
+                        <input type="number" step="0.01" name="salario" value="{{ empleado.salario|default:'' }}" placeholder="0.00" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-4 py-2.5 text-sm text-slate-800 focus:outline-none focus:border-blue-500">
+                    </div>
                 </div>
             </div>
 
             <div class="flex justify-end gap-4 border-t border-slate-100 pt-6">
                 <a href="{% url 'lista_empleados' %}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">Cancelar</a>
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition shadow-sm">Actualizar Colaborador</button>
+                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition shadow-sm">Actualizar Cambios</button>
             </div>
         </form>
     </div>
